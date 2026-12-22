@@ -72,37 +72,3 @@ dsh plugin --profile web add link:<本目录绝对路径>
 dsh plugin --profile web add dsh-egg-douyin@<tgz>
 ```
 改完 `index.js` 记得**重启 dsh**（bundle 层要重启才组装）。
-
-
----
-
-## 0.9.0 新增
-
-### MCP / 服务器 自定义（`eggMcpMode` / `eggMcpUrl` / `eggMcpToken` / `eggServerUrl`）
-- `builtin`：用插件自带脚本（本机 venv/node）。
-- `remote`：把抓取/签名交给外面的 MCP / 服务器（多机共享、算力更大）。
-- `douyin_egg_mcp` 工具可以读 / 写这四项。
-
-### 运行图（`lib/egg-flow.mjs` / `tools/egg-flow.mjs`）
-流水线「登录态 → 抓候选 → 今日挑中 → 学知识 → 发送 → 日报」，
-`node tools/egg-flow.mjs` 会写出 `out/flow-<日期>.svg`（黑底、六格、箭头，浏览器直接打开）。
-工具：`douyin_egg_flow`。
-
-### 小白三步
-1. 设置 → 鸡蛋刷抖音 → 装主依赖（venv）
-2. 粘 Cookie / 验证码登录（手机确认）
-3. `douyin_egg` 看总览，`douyin_egg_learn` 让 AI 写笔记，`douyin_egg_flow` 看运行图
-
-### 对标 GitHub 头部项目
-| 项目 | 我们已有 | 还差 |
-|---|---|---|
-| MediaCrawler | 推荐流、评论、搜索(api-endpoints.py)、落库 egg.db | 并发/代理池 |
-| Evil0ctal/Douyin_TikTok_Download_API | 签名接口(posts/likes/…)、用户主页 info | 视频下载 |
-| TikTokDownloader | 作品/喜欢/收藏/关注/粉丝 列表 | 批量下载 |
-| Youhai020616/douyin | AI 学、AI 写、发布文案 | 发布接口 |
-
-
-### 0.9.1 追加
-- **记忆图**：`lib/egg-graph.mjs` + `tools/egg-graph.mjs` + 工具 `douyin_egg_graph`
-  → `out/graph-<日期>.html`（单文件 canvas 力学图，节点=作品/知识点/日期，拖拽+滚轮缩放）+ `.json`
-- **视频下载**：`api-endpoints.py download <aweme_id>`（从 egg.db 的 play_url 拉 mp4 → downloads/）
