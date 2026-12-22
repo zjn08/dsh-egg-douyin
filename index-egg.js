@@ -18,6 +18,8 @@
 import { loadHostDeps } from './lib/hostdeps.mjs'
 import { eggChat, eggLearnFromEvidence, eggDigest, readPersona } from './lib/egg-ai.mjs'
 import { buildTodayMaterials, localDigest, todayStr } from './lib/egg-brief.mjs'
+import { buildFlowData, writeFlowSvg, renderFlowSvg } from './lib/egg-flow.mjs'
+import { buildGraph, writeGraph, renderGraphHtml } from './lib/egg-graph.mjs'
 
 // 作品路由由执行脚本验证；此处只透传调用者提供的元数据，不把未知类型补成视频。
 const workParameters = {
@@ -318,6 +320,11 @@ export const Config = !z ? undefined : z.object({
   eggAiKey: z.string().default('magpie').extra('volatile', true),
   /** 自定义人格（非空时覆盖插件自带 prompts/persona.md） */
   eggPersona: z.string().default('').extra('volatile', true),
+  /** MCP/服务器：builtin=用插件自带脚本；remote=走自定义 MCP/服务器（更省算力/多机共享） */
+  eggMcpMode: z.string().default('builtin').extra('volatile', true),
+  eggMcpUrl: z.string().default('').extra('volatile', true),
+  eggMcpToken: z.string().default('').extra('volatile', true),
+  eggServerUrl: z.string().default('').extra('volatile', true),
   // ⚠️ 2026-10-21 删掉了 `workspace`：它原来是"读那个目录下的 AGENTS.md 当人设"，
   //    正是这个口子让插件能读到**别的插件**的设定（抖音口吻被搬到刷B站那边）。
   //    现在人设只来自插件自带的 `prompts/persona.md`，外面没有任何路径可读。
@@ -427,6 +434,10 @@ export function apply(ctx, config) {
     eggAiModel: 'auto/deepseek-v4.1-flash',
     eggAiKey: 'magpie',
     eggPersona: '',
+    eggMcpMode: 'builtin',
+    eggMcpUrl: '',
+    eggMcpToken: '',
+    eggServerUrl: '',
   }
   // ⭐ 哪些数组字段装的是**对象**（不能按字符串过滤）
   //    之前判断 `base[k].length && typeof base[k][0] === 'object'` —— 但 DEFAULTS 里
@@ -1533,6 +1544,45 @@ export function apply(ctx, config) {
       writeFileSync(join(pluginDir, 'prompts', 'persona.md'), `<!-- persona: douyin-scroll -->\n${String(args.text || '').trim()}\n`, 'utf8')
       cfg.eggPersona = String(args.text || '').trim()
       return { ok: true, saved: true, chars: String(args.text || '').length }
+    },
+  })
+
+  tool({
+    name: 'douyin_egg_flow',
+    description: '🥚 生成「运行图」（登录→候选择→挑选→学→发送→日报 的流水线状态），写出 out/flow-<日期>.svg 并返回数据。',
+    parameters: { svg: { type: 'boolean', description: 'true = 把 SVG 文本也回传（默认只给路径）' } },
+    async execute(args = {}) {
+      const { file, data } = writeFlowSvg(stateDir)
+      return { ok: true, file, ...(args.svg ? { svg: renderFlowSvg(data) } : {}), data }
+    },
+  })
+
+  tool({
+    name: 'douyin_egg_graph',
+    description: '🥚 生成「记忆图」（作品 / 知识点 / 日期 的关系图）：写 out/graph-<日期>.html（单文件 canvas，可拖拽缩放）+ json。',
+    parameters: { html: { type: 'boolean', description: 'true = 把 HTML 文本也回传（默认只给路径）' } },
+    async execute(args = {}) {
+      const { html, json, stats } = writeGraph(stateDir)
+      return { ok: true, html_file: html, json_file: json, stats, ...(args.html ? { html: renderGraphHtml(buildGraph(stateDir)) } : {}) }
+    },
+  })
+
+  tool({
+    name: 'douyin_egg_mcp',
+    description: '🥚 看/改 MCP 与服务器配置：eggMcpMode(builtin|remote)、eggMcpUrl、eggMcpToken、eggServerUrl（自定义后端服务器）。',
+    parameters: {
+      mode: { type: 'string', description: 'builtin | remote' },
+      url: { type: 'string', description: 'MCP 地址（如 http://host:8765/mcp）' },
+      token: { type: 'string', description: 'MCP token（可空）' },
+      server: { type: 'string', description: '自定义后端服务器 URL（可空）' },
+    },
+    async execute(args = {}) {
+      if (args.mode !== undefined) cfg.eggMcpMode = String(args.mode)
+      if (args.url !== undefined) cfg.eggMcpUrl = String(args.url)
+      if (args.token !== undefined) cfg.eggMcpToken = String(args.token)
+      if (args.server !== undefined) cfg.eggServerUrl = String(args.server)
+      return { ok: true, eggMcpMode: cfg.eggMcpMode, eggMcpUrl: cfg.eggMcpUrl,
+               eggMcpTokenSet: Boolean(cfg.eggMcpToken), eggServerUrl: cfg.eggServerUrl }
     },
   })
 
