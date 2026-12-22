@@ -1,0 +1,96 @@
+{
+  "name": "dsh-egg-douyin",
+  "version": "0.9.0",
+  "description": "🥚 鸡蛋刷抖音（dsh-douyin-scroll 二改版）：AI 自己刷抖音、自己学知识、自己发评论/发作品；内置浏览器调试画面；自定义人格；今日 AI 大事记。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "douyin",
+    "mcp",
+    "mcp-server",
+    "duty",
+    "egg",
+    "鸡蛋刷抖音"
+  ],
+  "scripts": {
+    "check": "node selfcheck.mjs",
+    "doctor": "node tools/doctor.mjs",
+    "mcp": "node tools/mcp-server.mjs",
+    "mcp:test": "node tools/mcp-server.mjs --selftest",
+    "panel": "node tools/panel-render-check.mjs",
+    "smoke": "python tools/smoke.py"
+  },
+  "license": "MIT",
+  "type": "module",
+  "main": "index-egg.js",
+  "exports": {
+    ".": "./index-egg.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "index-egg.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "!prompts/persona.md",
+    "prompts/duty.md",
+    "prompts/persona.default.md",
+    "prompts/sample-candidates.json",
+    "tools",
+    "requirements.txt",
+    "README.md",
+    "EGG.md",
+    "GUIDE.md",
+    "AI-USAGE.md",
+    "CHANGELOG.md",
+    "AGENTS.md",
+    "PUBLISH.md",
+    "RELEASE-*.md",
+    "selfcheck.mjs",
+    "check-client.mjs",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.1.7-rc.1",
+    "node": ">=22"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.7-rc.1 <0.1.8-0 || >=0.1.8-0 <0.1.9-0 || >=0.2.0-alpha.1 <0.2.1-0 || >=0.2.1-alpha.1 <0.2.2-0 || >=0.2.2-alpha.1 <0.3.0-0 || 0.2.3-alpha.1 || 0.2.3-alpha.2",
+    "@deepseek-ai/schemastery": ">=3.18.1-rc.1 <3.19.0-0 || 3.18.5-alpha.1 || 3.18.5-alpha.2 || 3.18.6-alpha.1 || 3.18.6-alpha.2 || >=3.19.0-0 <3.20.0-0 || >=3.20.0-0 <3.21.0-0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    },
+    "@deepseek-ai/schemastery": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-plugins"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NEWJO123/dsh-douyin-scroll.git"
+  },
+  "bugs": {
+    "url": "https://github.com/NEWJO123/dsh-douyin-scroll/issues"
+  },
+  "homepage": "https://github.com/NEWJO123/dsh-douyin-scroll#readme"
+}
