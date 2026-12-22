@@ -5467,6 +5467,21 @@ let transientRetries = 0
     }
     const path = url.pathname
     if (req.method === 'GET' && path === '/api/douyin-duty/status') return sendJson(res, 200, status())
+    if (req.method === 'GET' && path === '/api/douyin-duty/egg/flow.svg') {
+      try {
+        const { file } = writeFlowSvg(stateDir)
+        const svg = readFileSync(file, 'utf8')
+        res.writeHead(200, { 'content-type': 'image/svg+xml; charset=utf-8', 'cache-control': 'no-store' })
+        return res.end(svg)
+      } catch (e) { return sendJson(res, 500, { ok: false, error: String(e) }) }
+    }
+    if (req.method === 'GET' && path === '/api/douyin-duty/egg/graph.html') {
+      try {
+        const { html } = writeGraph(stateDir)
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' })
+        return res.end(readFileSync(html, 'utf8'))
+      } catch (e) { return sendJson(res, 500, { ok: false, error: String(e) }) }
+    }
     if (req.method === 'GET' && path === '/api/douyin-duty/progress') {
       const running = dutyRunning || roundBusyInState()
       const progress = readRunProgress(stateDir, dayKey())
