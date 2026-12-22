@@ -9,7 +9,7 @@
  * ============================================================================
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-douyin-scroll',
+  id: 'dsh-egg-douyin',
   factory: (require) => {
     const React = require('react')
     const h = React.createElement
@@ -2278,6 +2278,29 @@ button[data-dy-groupbtn][data-open]{color:var(--dsw-alias-label-secondary,#c9ccd
                       : h('div', { 'data-dy-msg': '', 'data-warn': '' }, '读不到 AI-USAGE.md：' + (ai.doc_error || '未知原因')))
                   : h('div', { 'data-dy-sub': '' }, '点「看接入方式」会显示：MCP 配置、自测命令、给 AI 看的使用说明。')),
             ) : null),
+        h('section', { 'data-dy-card': '', 'data-dy-area': 'eggviz', id: 'dy-eggviz' },
+          h('div', { 'data-dy-row': '' },
+            h('h2', { 'data-dy-title': '', 'data-dy-grow': '' }, '🥚 鸡蛋刷抖音 · 运行图 / 记忆图'),
+            h('button', { 'data-dy-mini': '', onClick: () => setLoadVersion((v) => (v || 0) + 1) }, '刷新')),
+          h('div', { 'data-dy-sub': '' }, '运行图：登录态 → 抓候选 → 今日挑中 → 学知识 → 发送 → 日报（每次打开实时生成）'),
+          h('img', { src: API + '/egg/flow.svg?t=' + Date.now(), alt: '运行图', style: { width: '100%', maxWidth: '1120px', display: 'block', margin: '8px 0', borderRadius: '12px' } }),
+          h('div', { 'data-dy-sub': '' }, '记忆图：作品 / 知识点 / 日期 的网状关系（可拖拽、滚轮缩放）'),
+          h('iframe', { src: API + '/egg/graph.html?t=' + Date.now(), title: '记忆图', style: { width: '100%', height: '560px', border: '0', borderRadius: '12px', background: '#09090b', margin: '8px 0' } }),
+          h('div', { 'data-dy-sub': '' }, 'MCP / 服务器（builtin = 用本机脚本；remote = 走外部 MCP 或服务器）'),
+          h('div', { 'data-dy-row': '' },
+            h('select', { id: 'dy-egg-mcp-mode', defaultValue: (cfg && cfg.eggMcpMode) || 'builtin' },
+              h('option', { value: 'builtin' }, 'builtin（本机脚本）'),
+              h('option', { value: 'remote' }, 'remote（外部 MCP / 服务器）')),
+            h('input', { id: 'dy-egg-mcp-url', type: 'text', placeholder: 'MCP 地址 http://host:8765/mcp', defaultValue: (cfg && cfg.eggMcpUrl) || '', style: { minWidth: '260px' } }),
+            h('input', { id: 'dy-egg-mcp-token', type: 'text', placeholder: 'MCP token（可空）', defaultValue: (cfg && cfg.eggMcpToken) || '' }),
+            h('input', { id: 'dy-egg-server', type: 'text', placeholder: '服务器 URL（可空）', defaultValue: (cfg && cfg.eggServerUrl) || '', style: { minWidth: '220px' } }),
+            h('button', { 'data-dy-mini': '', onClick: () => patch({
+              eggMcpMode: document.getElementById('dy-egg-mcp-mode').value,
+              eggMcpUrl: document.getElementById('dy-egg-mcp-url').value,
+              eggMcpToken: document.getElementById('dy-egg-mcp-token').value,
+              eggServerUrl: document.getElementById('dy-egg-server').value,
+            }, '保存 MCP 设置', 'prefs') }, '保存 MCP / 服务器设置')),
+        ),
         h('section', { 'data-dy-card': '', 'data-dy-area': 'about', 'data-dy-preferences': '', id: 'dy-about' },
           h('div', { 'data-dy-row': '' },
             h('h2', { 'data-dy-title': '', 'data-dy-grow': '' }, '关于'),
