@@ -20,6 +20,7 @@ import os
 import subprocess
 import sys
 import urllib.parse
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from _home import bootstrap, home_str, node_bin  # noqa: E402
@@ -40,6 +41,24 @@ for p in COOKIE.split(";"):
     if "=" in p:
         k, v = p.split("=", 1)
         JAR[k.strip()] = v.strip()
+
+PROXY_FILE = os.path.join(HOME, "proxies.txt")
+
+
+def load_proxies():
+    try:
+        with open(PROXY_FILE, encoding="utf-8") as f:
+            return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+    except Exception:
+        return []
+
+
+def pick_proxy():
+    ps = load_proxies()
+    if not ps:
+        return None
+    return ps[int(time.time()) % len(ps)]
+
 
 COMMON = {
     "device_platform": "webapp", "aid": "6383", "channel": "channel_pc_web",
@@ -81,7 +100,11 @@ def signed_get(rel):
          "Referer": "https://www.douyin.com/", "Origin": "https://www.douyin.com",
          "Cookie": COOKIE, **(s.get("headers") or {})}
     try:
-        r = httpx.get(u, headers=h, timeout=30, follow_redirects=True)
+        px = pick_proxy()
+        try:
+            r = httpx.get(u, headers=h, timeout=30, follow_redirects=True, proxy=px)
+        except TypeError:
+            r = httpx.get(u, headers=h, timeout=30, follow_redirects=True, proxies=px)
         j = r.json()
     except Exception as e:  # noqa: BLE001
         return None, "请求失败: %s" % str(e)[:200]
@@ -175,6 +198,36 @@ def main():
         save_items(items, action)
         return _out({"ok": True, "count": len(items), "has_more": j.get("has_more"),
                      "max_cursor": str(j.get("max_cursor") or ""), "items": items})
+
+    if action == "posts_all":
+        if not arg: return _err("要 sec_user_id")
+        pages = 3
+        if len(rest) > 1:
+            try: pages = max(1, min(int(rest[1]), 20))
+            except ValueError: pass
+        cur = cursor
+        out_items = []
+        hmore = True
+        for _i in range(pages):
+            qq = dict(COMMON)
+            qq.update({"sec_user_id": arg, "max_cursor": cur, "count": str(count),
+                       "locate_query": "false", "show_live_replay_strategy": "1",
+                       "need_time_list": "1", "time_list_query": "0", "cut_version": "1",
+                       "publish_video_strategy_type": "2"})
+            j, err = signed_get("/aweme/v1/web/aweme/post/?" + qs(qq))
+            if err:
+                if out_items:
+                    break
+                return _err(err)
+            its = [norm_aweme(w) for w in (j.get("aweme_list") or [])]
+            out_items.extend(its)
+            save_items(its, "posts_all")
+            cur = str(j.get("max_cursor") or "")
+            hmore = bool(j.get("has_more"))
+            if not hmore or not its:
+                break
+            time.sleep(1.0)
+        return _out({"ok": True, "count": len(out_items), "has_more": hmore, "max_cursor": cur, "items": out_items})
 
     if action == "likes":
         if not arg: return _err("要 sec_user_id")
